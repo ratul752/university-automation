@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniAuto — University Automation System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #0f1218;
+    --bg3: #161b24;
+    --card: #1a2030;
+    --border: #232d3f;
+    --accent: #3b82f6;
+    --accent2: #60a5fa;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --sidebar: 260px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+  /* ===================== LOGIN ===================== */
+  #loginPage {
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(ellipse at 20% 50%, #1e3a5f22 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, #3b82f611 0%, transparent 50%),
+                var(--bg);
+    position:relative; overflow:hidden;
+  }
+  #loginPage::before {
+    content:''; position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, #ffffff04 39px, #ffffff04 40px),
+                      repeating-linear-gradient(90deg, transparent, transparent 39px, #ffffff04 39px, #ffffff04 40px);
+  }
+  .login-wrap { display:flex; gap:0; border-radius:20px; overflow:hidden; box-shadow:0 40px 100px #00000088; width:880px; max-width:95vw; z-index:1; position:relative; }
+  .login-left {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f1a2e 100%);
+    flex:1; padding:60px 48px; display:flex; flex-direction:column; justify-content:space-between;
+    position:relative; overflow:hidden;
+  }
+  .login-left::after {
+    content:''; position:absolute; bottom:-80px; right:-80px; width:300px; height:300px;
+    border-radius:50%; background:radial-gradient(circle, #3b82f622, transparent 70%);
+  }
+  .uni-brand { display:flex; align-items:center; gap:14px; }
+  .uni-logo {
+    width:52px; height:52px; background:var(--accent); border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; color:#fff;
+  }
+  .uni-name h1 { font-size:20px; font-weight:700; color:#fff; line-height:1; }
+  .uni-name p { font-size:11px; color:#94a3b8; margin-top:3px; letter-spacing:1px; text-transform:uppercase; }
+  .login-tagline { position:relative; z-index:1; }
+  .login-tagline h2 { font-size:32px; font-weight:800; color:#fff; line-height:1.2; margin-bottom:14px; }
+  .login-tagline p { color:#94a3b8; font-size:14px; line-height:1.7; }
+  .login-stats { display:flex; gap:24px; position:relative; z-index:1; }
+  .stat-item { }
+  .stat-item .num { font-size:24px; font-weight:700; color:var(--accent2); }
+  .stat-item .lbl { font-size:11px; color:#64748b; text-transform:uppercase; letter-spacing:1px; }
+  .login-right { background:var(--bg3); flex:1; padding:60px 48px; display:flex; flex-direction:column; justify-content:center; }
+  .login-right h3 { font-size:22px; font-weight:700; margin-bottom:6px; }
+  .login-right p.sub { color:var(--muted); font-size:13px; margin-bottom:36px; }
+  .role-tabs { display:flex; gap:8px; margin-bottom:28px; background:var(--bg2); border-radius:10px; padding:4px; }
+  .role-tab { flex:1; padding:8px; text-align:center; border-radius:8px; cursor:pointer; font-size:13px; font-weight:500; color:var(--muted); transition:.2s; border:none; background:none; }
+  .role-tab.active { background:var(--accent); color:#fff; }
+  .form-group { margin-bottom:18px; }
+  .form-group label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:7px; text-transform:uppercase; letter-spacing:.5px; }
+  .form-group input {
+    width:100%; padding:12px 16px; background:var(--bg2); border:1.5px solid var(--border);
+    border-radius:10px; color:var(--text); font-family:'Sora',sans-serif; font-size:14px; transition:.2s; outline:none;
+  }
+  .form-group input:focus { border-color:var(--accent); box-shadow:0 0 0 3px #3b82f620; }
+  .btn-primary {
+    width:100%; padding:13px; background:var(--accent); border:none; border-radius:10px;
+    color:#fff; font-family:'Sora',sans-serif; font-size:15px; font-weight:600; cursor:pointer;
+    transition:.2s; margin-top:8px; letter-spacing:.3px;
+  }
+  .btn-primary:hover { background:#2563eb; transform:translateY(-1px); box-shadow:0 8px 24px #3b82f640; }
+  .demo-hint { margin-top:20px; padding:14px; background:var(--bg2); border-radius:10px; border:1px solid var(--border); }
+  .demo-hint p { font-size:11px; color:var(--muted); margin-bottom:8px; font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+  .demo-creds { display:flex; flex-direction:column; gap:4px; }
+  .demo-cred { font-size:12px; font-family:'JetBrains Mono',monospace; color:var(--accent2); }
+
+  /* ===================== MAIN APP ===================== */
+  #app { display:none; min-height:100vh; }
+  .layout { display:flex; min-height:100vh; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width:var(--sidebar); background:var(--bg2); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; position:fixed; top:0; left:0; height:100vh; z-index:100;
+    transition:.3s;
+  }
+  .sidebar-brand { padding:24px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+  .sidebar-brand .logo { width:36px; height:36px; background:var(--accent); border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0; }
+  .sidebar-brand .brand-text { }
+  .sidebar-brand .brand-text h3 { font-size:13px; font-weight:700; line-height:1; }
+  .sidebar-brand .brand-text p { font-size:10px; color:var(--muted); margin-top:2px; }
+  .sidebar-user { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; }
+  .user-avatar { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--purple)); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; flex-shrink:0; }
+  .user-info { overflow:hidden; }
+  .user-info .name { font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .user-info .role-badge { font-size:10px; color:var(--accent2); font-weight:500; font-family:'JetBrains Mono',monospace; }
+  .sidebar-nav { padding:12px 10px; flex:1; overflow-y:auto; }
+  .nav-section-label { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1.5px; padding:8px 10px 4px; margin-top:8px; }
+  .nav-item {
+    display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:10px;
+    cursor:pointer; font-size:13px; font-weight:500; color:var(--muted); transition:.15s; margin-bottom:2px;
+    border:none; background:none; width:100%; text-align:left;
+  }
+  .nav-item:hover { background:var(--bg3); color:var(--text); }
+  .nav-item.active { background:linear-gradient(135deg,#1d4ed820,#3b82f620); color:var(--accent2); border:1px solid #3b82f625; }
+  .nav-item .icon { width:18px; text-align:center; flex-shrink:0; }
+  .nav-item .badge { margin-left:auto; background:var(--accent); color:#fff; font-size:10px; padding:2px 7px; border-radius:20px; font-weight:700; }
+  .sidebar-footer { padding:16px; border-top:1px solid var(--border); }
+  .btn-logout { width:100%; padding:10px; background:var(--bg3); border:1px solid var(--border); border-radius:10px; color:var(--muted); cursor:pointer; font-family:'Sora',sans-serif; font-size:13px; font-weight:500; transition:.2s; }
+  .btn-logout:hover { border-color:var(--red); color:var(--red); }
+
+  /* MAIN */
+  .main { margin-left:var(--sidebar); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+  .topbar { background:var(--bg2); border-bottom:1px solid var(--border); padding:0 32px; height:64px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+  .topbar-left h2 { font-size:18px; font-weight:700; }
+  .topbar-left p { font-size:12px; color:var(--muted); margin-top:1px; }
+  .topbar-right { display:flex; align-items:center; gap:16px; }
+  .notif-btn { position:relative; background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:8px 12px; cursor:pointer; color:var(--text); font-size:18px; }
+  .notif-dot { position:absolute; top:6px; right:8px; width:7px; height:7px; background:var(--red); border-radius:50%; border:2px solid var(--bg2); }
+  .semester-badge { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:12px; font-family:'JetBrains Mono',monospace; color:var(--accent2); }
+  .content { padding:32px; flex:1; }
+
+  /* PANELS */
+  .panel { display:none; }
+  .panel.active { display:block; animation:fadeIn .3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+  /* CARDS / GRID */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .stat-card {
+    background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px;
+    position:relative; overflow:hidden; transition:.2s;
+  }
+  .stat-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+  .stat-card.blue::before { background:var(--accent); }
+  .stat-card.gold::before { background:var(--gold); }
+  .stat-card.green::before { background:var(--green); }
+  .stat-card.purple::before { background:var(--purple); }
+  .stat-card .sc-icon { font-size:28px; margin-bottom:12px; }
+  .stat-card .sc-val { font-size:28px; font-weight:800; margin-bottom:4px; font-family:'JetBrains Mono',monospace; }
+  .stat-card .sc-label { font-size:12px; color:var(--muted); font-weight:500; }
+  .stat-card .sc-change { font-size:11px; margin-top:8px; }
+  .stat-card .sc-change.up { color:var(--green); }
+  .stat-card .sc-change.down { color:var(--red); }
+
+  .section-title { font-size:16px; font-weight:700; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+  .section-title span { color:var(--muted); font-size:13px; font-weight:400; }
+
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
+
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; }
+
+  /* TABLE */
+  .tbl-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  thead tr { border-bottom:1px solid var(--border); }
+  thead th { padding:10px 14px; text-align:left; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; }
+  tbody tr { border-bottom:1px solid #1a2030; transition:.15s; }
+  tbody tr:hover { background:#ffffff04; }
+  tbody td { padding:12px 14px; }
+  .badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; }
+  .badge.A { background:#10b98120; color:#10b981; }
+  .badge.B { background:#3b82f620; color:#60a5fa; }
+  .badge.C { background:#f59e0b20; color:#f59e0b; }
+  .badge.D { background:#ef444420; color:#ef4444; }
+  .badge.P { background:#10b98120; color:#10b981; }
+  .badge.F { background:#ef444420; color:#ef4444; }
+  .badge.present { background:#10b98118; color:#10b981; }
+  .badge.absent { background:#ef444418; color:#ef4444; }
+  .badge.medical { background:#f59e0b18; color:#f59e0b; }
+
+  /* NOTICE BOARD */
+  .notice-list { display:flex; flex-direction:column; gap:10px; }
+  .notice-item { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:14px 16px; display:flex; gap:14px; align-items:flex-start; cursor:pointer; transition:.2s; }
+  .notice-item:hover { border-color:var(--accent); }
+  .notice-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+  .notice-dot.urgent { background:var(--red); }
+  .notice-dot.info { background:var(--accent); }
+  .notice-dot.event { background:var(--gold); }
+  .notice-text h4 { font-size:13px; font-weight:600; margin-bottom:3px; }
+  .notice-text p { font-size:12px; color:var(--muted); }
+  .notice-date { margin-left:auto; font-size:11px; color:var(--muted); white-space:nowrap; font-family:'JetBrains Mono',monospace; }
+
+  /* SCHEDULE */
+  .schedule-grid { display:grid; grid-template-columns:60px repeat(5,1fr); gap:6px; }
+  .sch-head { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; text-align:center; padding:6px; }
+  .sch-time { font-size:10px; color:var(--muted); font-family:'JetBrains Mono',monospace; padding:8px 4px; text-align:right; }
+  .sch-slot { border-radius:8px; padding:8px; font-size:11px; min-height:52px; }
+  .sch-slot.empty { background:#ffffff04; }
+  .sch-slot.class { cursor:pointer; transition:.2s; }
+  .sch-slot.class:hover { transform:scale(1.02); }
+  .sch-slot .sname { font-weight:600; margin-bottom:2px; }
+  .sch-slot .sroom { font-size:10px; opacity:.7; }
+  .sch-slot.c1 { background:#1d4ed820; border:1px solid #3b82f630; color:#60a5fa; }
+  .sch-slot.c2 { background:#065f4620; border:1px solid #10b98130; color:#34d399; }
+  .sch-slot.c3 { background:#78350f20; border:1px solid #f59e0b30; color:#fbbf24; }
+  .sch-slot.c4 { background:#4c1d9520; border:1px solid #8b5cf630; color:#a78bfa; }
+
+  /* CGPA METER */
+  .cgpa-wrap { display:flex; align-items:center; gap:24px; }
+  .cgpa-circle { position:relative; width:110px; height:110px; flex-shrink:0; }
+  .cgpa-circle svg { transform:rotate(-90deg); }
+  .cgpa-circle .cgpa-val { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .cgpa-circle .cgpa-val .num { font-size:22px; font-weight:800; font-family:'JetBrains Mono',monospace; color:var(--accent2); }
+  .cgpa-circle .cgpa-val .lbl { font-size:10px; color:var(--muted); }
+  .cgpa-details { flex:1; }
+  .cgpa-row { display:flex; justify-content:space-between; font-size:12px; padding:5px 0; border-bottom:1px solid var(--border); }
+  .cgpa-row:last-child { border:none; }
+  .cgpa-row .key { color:var(--muted); }
+  .cgpa-row .val { font-weight:600; font-family:'JetBrains Mono',monospace; }
+
+  /* ATTENDANCE BAR */
+  .att-bar-wrap { display:flex; flex-direction:column; gap:12px; }
+  .att-bar-item .ab-header { display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px; }
+  .ab-name { font-weight:500; }
+  .ab-pct { font-family:'JetBrains Mono',monospace; }
+  .att-track { background:var(--bg2); border-radius:20px; height:6px; overflow:hidden; }
+  .att-fill { height:100%; border-radius:20px; transition:width 1s ease; }
+  .att-fill.ok { background:var(--green); }
+  .att-fill.warn { background:var(--gold); }
+  .att-fill.bad { background:var(--red); }
+
+  /* FEE */
+  .fee-summary { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; }
+  .fee-box { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:16px; }
+  .fee-box .fb-label { font-size:11px; color:var(--muted); text-transform:uppercase; font-weight:600; letter-spacing:.5px; margin-bottom:6px; }
+  .fee-box .fb-val { font-size:22px; font-weight:800; font-family:'JetBrains Mono',monospace; }
+  .fee-box .fb-val.paid { color:var(--green); }
+  .fee-box .fb-val.due { color:var(--red); }
+  .pay-btn { background:linear-gradient(135deg,var(--accent),#2563eb); border:none; border-radius:10px; padding:12px 24px; color:#fff; font-family:'Sora',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:.2s; }
+  .pay-btn:hover { transform:translateY(-2px); box-shadow:0 8px 20px #3b82f640; }
+
+  /* COURSE REG */
+  .course-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .course-card { background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; gap:12px; align-items:flex-start; transition:.2s; cursor:pointer; }
+  .course-card.selected { border-color:var(--accent); background:#1d4ed815; }
+  .course-card:hover { border-color:#3b82f650; }
+  .cc-check { width:20px; height:20px; border-radius:5px; border:1.5px solid var(--border); flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .course-card.selected .cc-check { background:var(--accent); border-color:var(--accent); }
+  .cc-info h4 { font-size:13px; font-weight:600; margin-bottom:4px; }
+  .cc-info p { font-size:11px; color:var(--muted); }
+  .cc-meta { display:flex; gap:8px; margin-top:8px; }
+  .cc-tag { font-size:10px; background:var(--bg2); border:1px solid var(--border); border-radius:5px; padding:2px 8px; color:var(--muted); }
+
+  /* ADMIN */
+  .admin-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+  .action-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; text-align:center; cursor:pointer; transition:.2s; }
+  .action-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .action-card .ac-icon { font-size:28px; margin-bottom:10px; }
+  .action-card h4 { font-size:13px; font-weight:600; margin-bottom:4px; }
+  .action-card p { font-size:11px; color:var(--muted); }
+
+  /* PROGRESS RING */
+  .progress-ring { display:flex; align-items:center; gap:16px; padding:16px; background:var(--bg3); border-radius:12px; border:1px solid var(--border); }
+
+  /* TOAST */
+  #toast { position:fixed; bottom:28px; right:28px; background:var(--green); color:#fff; padding:12px 20px; border-radius:10px; font-size:13px; font-weight:600; z-index:9999; opacity:0; transform:translateY(20px); transition:.3s; pointer-events:none; }
+  #toast.show { opacity:1; transform:none; }
+
+  /* MODAL */
+  .modal-overlay { position:fixed; inset:0; background:#00000080; z-index:200; display:none; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--bg3); border:1px solid var(--border); border-radius:16px; padding:32px; width:460px; max-width:90vw; }
+  .modal h3 { font-size:18px; font-weight:700; margin-bottom:6px; }
+  .modal p { color:var(--muted); font-size:13px; margin-bottom:24px; }
+  .modal-actions { display:flex; gap:10px; justify-content:flex-end; }
+  .btn-cancel { padding:10px 20px; background:var(--bg2); border:1px solid var(--border); border-radius:8px; color:var(--muted); cursor:pointer; font-family:'Sora',sans-serif; font-size:13px; }
+  .btn-confirm { padding:10px 20px; background:var(--green); border:none; border-radius:8px; color:#fff; cursor:pointer; font-family:'Sora',sans-serif; font-size:13px; font-weight:600; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width:5px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border); border-radius:10px; }
+
+  @media(max-width:900px) {
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .grid-2,.grid-3 { grid-template-columns:1fr; }
+    .course-grid { grid-template-columns:1fr; }
+    .admin-actions { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+
+<div id="loginPage">
+  <div class="login-wrap">
+    <div class="login-left">
+      <div class="uni-brand">
+        <div class="uni-logo">UA</div>
+        <div class="uni-name">
+          <h1>UniAuto</h1>
+          <p>University Automation System</p>
+        </div>
+      </div>
+      <div class="login-tagline">
+        <h2>Smart Campus.<br>Smarter Learning.</h2>
+        <p>Complete university management — from student results to course registration, all in one secure platform.</p>
+      </div>
+      <div class="login-stats">
+        <div class="stat-item"><div class="num">12K+</div><div class="lbl">Students</div></div>
+        <div class="stat-item"><div class="num">480+</div><div class="lbl">Faculty</div></div>
+        <div class="stat-item"><div class="num">98%</div><div class="lbl">Uptime</div></div>
+      </div>
+    </div>
+    <div class="login-right">
+      <h3>Welcome Back</h3>
+      <p class="sub">Sign in to access your portal</p>
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="setRole('student',this)">🎓 Student</button>
+        <button class="role-tab" onclick="setRole('teacher',this)">👨‍🏫 Teacher</button>
+        <button class="role-tab" onclick="setRole('admin',this)">🔐 Admin</button>
+      </div>
+      <div class="form-group">
+        <label>Student / Employee ID</label>
+        <input type="text" id="loginId" placeholder="e.g. 19-41310-1" value="19-41310-1">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" value="password">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+      <div class="demo-hint">
+        <p>Demo Credentials</p>
+        <div class="demo-creds">
+          <span class="demo-cred">Student: 19-41310-1 / password</span>
+          <span class="demo-cred">Teacher: TCH-001 / password</span>
+          <span class="demo-cred">Admin: ADM-001 / password</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="app">
+  <div class="layout">
+    
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo">UA</div>
+        <div class="brand-text">
+          <h3>UniAuto</h3>
+          <p id="sideRoleLabel">Student Portal</p>
+        </div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sideAvatar">AR</div>
+        <div class="user-info">
+          <div class="name" id="sideName">Arif Rahman</div>
+          <div class="role-badge" id="sideId">19-41310-1</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sideNav"></nav>
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="doLogout()">⬅ Sign Out</button>
+      </div>
+    </aside>
+
+    
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h2 id="topTitle">Dashboard</h2>
+          <p id="topSub">Monday, March 02, 2026</p>
+        </div>
+        <div class="topbar-right">
+          <div class="notif-btn" onclick="showToast('📢 3 new notices from admin')">🔔<div class="notif-dot"></div></div>
+          <div class="semester-badge">Spring 2026</div>
+        </div>
+      </div>
+      <div class="content" id="mainContent"></div>
+    </main>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="payModal">
+  <div class="modal">
+    <h3>💳 Confirm Payment</h3>
+    <p>You are about to pay <strong>BDT 15,500</strong> for Spring 2026 semester fees. This will be processed securely.</p>
+    <div class="form-group"><label>Card / Mobile Banking Number</label><input type="text" placeholder="01XXXXXXXXX or Card Number" style="width:100%;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:Sora,sans-serif;outline:none;"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="document.getElementById('payModal').classList.remove('open')">Cancel</button>
+      <button class="btn-confirm" onclick="confirmPayment()">Pay Now ✓</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast">✓ Action completed</div>
+
+<script>
+let currentRole = 'student';
+let selectedCourses = new Set();
+
+function setRole(role, el) {
+  currentRole = role;
+  document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const ids = {student:'19-41310-1',teacher:'TCH-001',admin:'ADM-001'};
+  document.getElementById('loginId').value = ids[role];
+}
+
+function doLogin() {
+  const id = document.getElementById('loginId').value;
+  const pass = document.getElementById('loginPass').value;
+  if(!id || !pass) { showToast('⚠ Please enter credentials','#f59e0b'); return; }
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  setupApp();
+}
+
+function doLogout() {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+}
+
+const roleConfig = {
+  student: {
+    label:'Student Portal', name:'Arif Rahman', id:'19-41310-1', avatar:'AR',
+    nav:[
+      {section:'Main',items:[
+        {icon:'🏠',label:'Dashboard',panel:'dashboard'},
+        {icon:'📋',label:'Notice Board',panel:'notices',badge:'3'},
+        {icon:'🗓',label:'Class Schedule',panel:'schedule'},
+      ]},
+      {section:'Academics',items:[
+        {icon:'📊',label:'My Results',panel:'results'},
+        {icon:'📈',label:'Attendance',panel:'attendance'},
+        {icon:'📚',label:'Course Registration',panel:'courses'},
+      ]},
+      {section:'Finance',items:[
+        {icon:'💰',label:'Fee Payment',panel:'fees'},
+      ]}
+    ]
+  },
+  teacher: {
+    label:'Faculty Portal', name:'Dr. Nasrin Akter', id:'TCH-001', avatar:'NA',
+    nav:[
+      {section:'Main',items:[
+        {icon:'🏠',label:'Dashboard',panel:'tdashboard'},
+        {icon:'📋',label:'Announcements',panel:'notices'},
+        {icon:'🗓',label:'My Schedule',panel:'schedule'},
+      ]},
+      {section:'Management',items:[
+        {icon:'👥',label:'My Students',panel:'tstudents'},
+        {icon:'📝',label:'Grade Entry',panel:'tgrades'},
+        {icon:'📊',label:'Attendance Sheet',panel:'tattend'},
+      ]}
+    ]
+  },
+  admin: {
+    label:'Admin Panel', name:'Mohammad Hasan', id:'ADM-001', avatar:'MH',
+    nav:[
+      {section:'Main',items:[
+        {icon:'🏠',label:'Dashboard',panel:'adashboard'},
+        {icon:'📢',label:'Post Notice',panel:'anotice'},
+      ]},
+      {section:'Management',items:[
+        {icon:'👨‍🎓',label:'Students',panel:'astudents'},
+        {icon:'👨‍🏫',label:'Faculty',panel:'afaculty'},
+        {icon:'📅',label:'Semester Control',panel:'asemester'},
+        {icon:'💳',label:'Fee Management',panel:'afees'},
+      ]}
+    ]
+  }
+};
+
+function setupApp() {
+  const cfg = roleConfig[currentRole];
+  document.getElementById('sideRoleLabel').textContent = cfg.label;
+  document.getElementById('sideName').textContent = cfg.name;
+  document.getElementById('sideId').textContent = cfg.id;
+  document.getElementById('sideAvatar').textContent = cfg.avatar;
+
+  const nav = document.getElementById('sideNav');
+  nav.innerHTML = '';
+  cfg.nav.forEach(sec=>{
+    const lbl = document.createElement('div');
+    lbl.className = 'nav-section-label';
+    lbl.textContent = sec.section;
+    nav.appendChild(lbl);
+    sec.items.forEach((item,i)=>{
+      const btn = document.createElement('button');
+      btn.className = 'nav-item' + (i===0 && sec===cfg.nav[0]?' active':'');
+      btn.innerHTML = `<span class="icon">${item.icon}</span>${item.label}${item.badge?`<span class="badge">${item.badge}</span>`:''}`;
+      btn.onclick = ()=>{ switchPanel(item.panel, item.label, btn); };
+      nav.appendChild(btn);
+    });
+  });
+
+  // Default panel
+  const firstPanel = cfg.nav[0].items[0].panel;
+  renderPanel(firstPanel);
+  document.getElementById('topTitle').textContent = cfg.nav[0].items[0].label;
+}
+
+function switchPanel(panel, label, btn) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('topTitle').textContent = label;
+  renderPanel(panel);
+}
+
+function renderPanel(panel) {
+  const c = document.getElementById('mainContent');
+  c.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'panel active';
+  div.innerHTML = panels[panel] ? panels[panel]() : `<div class="card"><h3>🚧 ${panel} panel</h3><p style="color:var(--muted);margin-top:8px">This section is under development.</p></div>`;
+  c.appendChild(div);
+  if(panel==='attendance') animateAttBars();
+}
+
+// ======== PANELS ========
+const panels = {
+
+dashboard: ()=>`
+<div class="stats-grid">
+  <div class="stat-card blue"><div class="sc-icon">📊</div><div class="sc-val">3.72</div><div class="sc-label">Current CGPA</div><div class="sc-change up">↑ 0.08 from last semester</div></div>
+  <div class="stat-card gold"><div class="sc-icon">📅</div><div class="sc-val">87%</div><div class="sc-label">Attendance</div><div class="sc-change up">↑ 2% this month</div></div>
+  <div class="stat-card green"><div class="sc-icon">📚</div><div class="sc-val">5</div><div class="sc-label">Enrolled Courses</div><div class="sc-change">15 Credit Hours</div></div>
+  <div class="stat-card purple"><div class="sc-icon">💳</div><div class="sc-val">Due</div><div class="sc-label">Fee Status</div><div class="sc-change down">BDT 15,500 pending</div></div>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="section-title">🎓 Academic Standing</div>
+    <div class="cgpa-wrap">
+      <div class="cgpa-circle">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="46" fill="none" stroke="#1a2030" stroke-width="10"/>
+          <circle cx="55" cy="55" r="46" fill="none" stroke="#3b82f6" stroke-width="10" stroke-dasharray="${2*Math.PI*46}" stroke-dashoffset="${2*Math.PI*46*(1-3.72/4)}" stroke-linecap="round"/>
+        </svg>
+        <div class="cgpa-val"><div class="num">3.72</div><div class="lbl">CGPA</div></div>
+      </div>
+      <div class="cgpa-details">
+        <div class="cgpa-row"><span class="key">Student ID</span><span class="val">19-41310-1</span></div>
+        <div class="cgpa-row"><span class="key">Program</span><span class="val">B.Sc. CSE</span></div>
+        <div class="cgpa-row"><span class="key">Semester</span><span class="val">8th (Spring 2026)</span></div>
+        <div class="cgpa-row"><span class="key">Credits Earned</span><span class="val">108 / 136</span></div>
+        <div class="cgpa-row"><span class="key">Standing</span><span class="val" style="color:var(--green)">Dean's List</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">📢 Latest Notices <span>see all →</span></div>
+    <div class="notice-list">
+      <div class="notice-item"><div class="notice-dot urgent"></div><div class="notice-text"><h4>Final Exam Schedule Released</h4><p>Spring 2026 finals: May 10–22</p></div><div class="notice-date">Today</div></div>
+      <div class="notice-item"><div class="notice-dot info"></div><div class="notice-text"><h4>Course Registration Open</h4><p>Summer 2026 registration starts March 10</p></div><div class="notice-date">Feb 28</div></div>
+      <div class="notice-item"><div class="notice-dot event"></div><div class="notice-text"><h4>CSE Symposium 2026</h4><p>Annual tech event — March 15, Auditorium</p></div><div class="notice-date">Feb 25</div></div>
+    </div>
+  </div>
+</div>
+<div class="card" style="margin-top:20px">
+  <div class="section-title">📅 Today's Classes <span>Mon Mar 2</span></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    ${[['9:00 AM','CSE-401 AI','Rm 302','c1'],['11:00 AM','CSE-415 Compiler','Rm 201','c2'],['2:00 PM','CSE-409 Networking Lab','Lab 1','c3'],['4:00 PM','CSE-421 Thesis','Rm 404','c4']].map(([t,n,r,c])=>`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;min-width:170px;">
+      <div style="font-family:JetBrains Mono,monospace;font-size:11px;color:var(--muted);margin-bottom:6px">${t}</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:3px">${n}</div>
+      <div style="font-size:11px;color:var(--muted)">${r}</div>
+    </div>`).join('')}
+  </div>
+</div>`,
+
+notices: ()=>`
+<div class="card" style="margin-bottom:20px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+    <input type="text" placeholder="🔍 Search notices..." style="flex:1;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:Sora,sans-serif;outline:none">
+    <select style="padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--muted);font-family:Sora,sans-serif">
+      <option>All Categories</option><option>Academic</option><option>Events</option><option>Finance</option>
+    </select>
+  </div>
+  <div class="notice-list">
+    ${[
+      ['urgent','🚨 Final Exam Routine — Spring 2026','The final examination will commence May 10, 2026. Students must download their admit cards from this portal by May 5.','Academic','Today'],
+      ['info','📚 Course Registration for Summer 2026','Online course registration window for Summer 2026 semester opens March 10. Advising required before registration.','Academic','Feb 28'],
+      ['event','🏆 CSE Symposium & Hackathon 2026','Annual department symposium on March 15 at the university auditorium. All CSE students are encouraged to participate.','Event','Feb 25'],
+      ['info','💰 Semester Fee Payment Reminder','Spring 2026 tuition fee must be paid by March 15 to avoid late charges. Online payment available.','Finance','Feb 22'],
+      ['event','🎓 Convocation 2025 — Date Announced','43rd convocation ceremony scheduled for April 2026. Eligible graduates should apply through this portal.','Event','Feb 18'],
+      ['urgent','📝 Mid-Term Result Published','Spring 2026 mid-term results are now available. Check Results section for details.','Academic','Feb 15'],
+    ].map(([type,title,desc,cat,date])=>`
+    <div class="notice-item">
+      <div class="notice-dot ${type}"></div>
+      <div class="notice-text">
+        <h4>${title}</h4>
+        <p>${desc}</p>
+        <div style="margin-top:6px"><span style="font-size:10px;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:2px 8px;color:var(--muted)">${cat}</span></div>
+      </div>
+      <div class="notice-date">${date}</div>
+    </div>`).join('')}
+  </div>
+</div>`,
+
+schedule: ()=>`
+<div class="card">
+  <div class="section-title">🗓 Spring 2026 — Weekly Schedule</div>
+  <div class="schedule-grid">
+    <div class="sch-head"></div>
+    ${['Monday','Tuesday','Wednesday','Thursday','Friday'].map(d=>`<div class="sch-head">${d}</div>`).join('')}
+    ${[
+      ['8–9','c1 CSE-401 AI Rm302','empty','c1 CSE-401 AI Rm302','empty','empty'],
+      ['9–10','empty','c2 CSE-415 Compiler Rm201','empty','c2 CSE-415 Compiler Rm201','empty'],
+      ['10–11','c3 CSE-409 Net Lab Lab1','empty','empty','c3 CSE-409 Net Lab Lab1','empty'],
+      ['11–12','empty','c4 CSE-421 Thesis Rm404','empty','empty','c4 CSE-421 Thesis Rm404'],
+      ['12–1','empty','empty','c1 CSE-433 Math Rm103','empty','c1 CSE-433 Math Rm103'],
+      ['2–3','c4 CSE-421 Thesis Rm404','empty','c2 CSE-415 Compiler Rm201','empty','empty'],
+    ].map(([time,...slots])=>`
+      <div class="sch-time">${time}</div>
+      ${slots.map(s=>{
+        if(s==='empty') return '<div class="sch-slot empty"></div>';
+        const [cls,...rest] = s.split(' ');
+        const room = rest.pop();
+        const name = rest.join(' ');
+        return `<div class="sch-slot class ${cls}" title="${name} — ${room}"><div class="sname">${name}</div><div class="sroom">${room}</div></div>`;
+      }).join('')}`).join('')}
+  </div>
+</div>`,
+
+results: ()=>`
+<div class="grid-2" style="margin-bottom:20px">
+  <div class="card">
+    <div class="section-title">📊 CGPA Progress</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${[['Sem 1','3.40'],['Sem 2','3.55'],['Sem 3','3.60'],['Sem 4','3.68'],['Sem 5','3.70'],['Sem 6','3.65'],['Sem 7','3.64'],['Sem 8','3.72']].map(([s,g])=>`
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:11px;color:var(--muted);width:44px">${s}</span>
+        <div style="flex:1;background:var(--bg2);border-radius:20px;height:6px"><div style="width:${(parseFloat(g)/4)*100}%;background:var(--accent);height:100%;border-radius:20px"></div></div>
+        <span style="font-size:12px;font-family:JetBrains Mono,monospace;width:34px">${g}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">🏆 Achievements</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${[['🥇 Dean\'s List','Semesters 5,6,7,8','gold'],['🎖 Top 10% Ranking','Spring 2025','green'],['📜 Perfect Attendance','Fall 2024','purple'],['🔬 Research Publication','IEEE 2025','blue']].map(([t,d,c])=>`
+      <div style="display:flex;gap:12px;align-items:center;padding:10px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
+        <span style="font-size:20px">${t.split(' ')[0]}</span>
+        <div><div style="font-size:13px;font-weight:600">${t.slice(t.indexOf(' ')+1)}</div><div style="font-size:11px;color:var(--muted)">${d}</div></div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="section-title">📋 Spring 2026 — Grade Sheet</div>
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Course Code</th><th>Course Title</th><th>Credits</th><th>Mid (30)</th><th>Final (50)</th><th>Attend (20)</th><th>Total</th><th>Grade</th><th>Points</th></tr></thead>
+    <tbody>
+      ${[
+        ['CSE-401','Artificial Intelligence','3','26','43','18','87','A+','4.00'],
+        ['CSE-409','Computer Networking Lab','1','28','41','16','85','A','3.75'],
+        ['CSE-415','Compiler Design','3','22','38','17','77','B+','3.25'],
+        ['CSE-421','Thesis (Part 1)','3','27','44','19','90','A+','4.00'],
+        ['CSE-433','Engineering Mathematics IV','3','21','35','15','71','B','3.00'],
+      ].map(([code,title,cr,mid,fin,att,tot,gr,pts],i)=>`
+      <tr>
+        <td style="color:var(--muted);font-family:JetBrains Mono,monospace">${i+1}</td>
+        <td style="font-family:JetBrains Mono,monospace;color:var(--accent2)">${code}</td>
+        <td style="font-weight:500">${title}</td>
+        <td style="text-align:center">${cr}</td>
+        <td style="text-align:center">${mid}</td>
+        <td style="text-align:center">${fin}</td>
+        <td style="text-align:center">${att}</td>
+        <td style="text-align:center;font-weight:700">${tot}</td>
+        <td><span class="badge ${gr.charAt(0)}">${gr}</span></td>
+        <td style="font-family:JetBrains Mono,monospace">${pts}</td>
+      </tr>`).join('')}
+      <tr style="background:var(--bg3)">
+        <td colspan="3" style="font-weight:700;text-align:right;padding-right:20px">Semester GPA</td>
+        <td style="text-align:center;font-weight:700">13</td>
+        <td colspan="4"></td>
+        <td></td>
+        <td style="font-family:JetBrains Mono,monospace;font-weight:700;color:var(--accent2)">3.72</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>`,
+
+attendance: ()=>`
+<div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat-card green"><div class="sc-icon">✅</div><div class="sc-val">87%</div><div class="sc-label">Overall Attendance</div><div class="sc-change up">↑ Above 75% threshold</div></div>
+  <div class="stat-card blue"><div class="sc-icon">📅</div><div class="sc-val">43</div><div class="sc-label">Classes Attended</div><div class="sc-change">Out of 49 total</div></div>
+  <div class="stat-card gold"><div class="sc-icon">⚠️</div><div class="sc-val">6</div><div class="sc-label">Absences</div><div class="sc-change">3 remaining before warning</div></div>
+</div>
+<div class="card">
+  <div class="section-title">📊 Course-wise Attendance</div>
+  <div class="att-bar-wrap" id="attBars">
+    ${[['CSE-401 Artificial Intelligence','95','ok'],['CSE-421 Thesis Part 1','91','ok'],['CSE-409 Networking Lab','85','ok'],['CSE-415 Compiler Design','78','warn'],['CSE-433 Engineering Mathematics','73','bad']].map(([n,p,s])=>`
+    <div class="att-bar-item">
+      <div class="ab-header"><span class="ab-name">${n}</span><span class="ab-pct" style="color:${s==='ok'?'var(--green)':s==='warn'?'var(--gold)':'var(--red)'}">${p}%</span></div>
+      <div class="att-track"><div class="att-fill ${s}" style="width:0%" data-target="${p}"></div></div>
+    </div>`).join('')}
+  </div>
+</div>
+<div class="card" style="margin-top:20px">
+  <div class="section-title">📋 Attendance Log — CSE-401</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Date</th><th>Day</th><th>Time</th><th>Status</th><th>Topic</th></tr></thead>
+    <tbody>
+      ${[['Feb 24','Mon','9:00 AM','present','Introduction to Neural Networks'],['Feb 26','Wed','9:00 AM','present','Backpropagation Algorithm'],['Feb 27','Thu','9:00 AM','absent','Loss Functions & Optimization'],['Mar 02','Mon','9:00 AM','present','Convolutional Neural Networks'],['Mar 03','Tue','9:00 AM','medical','Recurrent Neural Networks'],].map(([d,dy,t,s,tp])=>`
+      <tr><td style="font-family:JetBrains Mono,monospace;color:var(--muted)">${d}</td><td>${dy}</td><td style="font-family:JetBrains Mono,monospace">${t}</td><td><span class="badge ${s}">${s.charAt(0).toUpperCase()+s.slice(1)}</span></td><td style="color:var(--muted);font-size:12px">${tp}</td></tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>`,
+
+courses: ()=>`
+<div class="card" style="margin-bottom:20px">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+    <div>
+      <div class="section-title" style="margin-bottom:4px">📚 Course Registration — Summer 2026</div>
+      <p style="font-size:12px;color:var(--muted)">Select up to 5 courses (max 15 credit hours). Click to toggle selection.</p>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:22px;font-weight:800;font-family:JetBrains Mono,monospace;color:var(--accent2)" id="creditCount">0 / 15</div>
+      <div style="font-size:11px;color:var(--muted)">Credit Hours</div>
+    </div>
+  </div>
+  <div class="course-grid" id="courseGrid">
+    ${[
+      ['CSE-402','Machine Learning','3','Dr. Nasrin Akter','Tue/Thu 10AM'],
+      ['CSE-416','Cloud Computing','3','Mr. Tanvir Ahmed','Mon/Wed 9AM'],
+      ['CSE-422','Thesis (Part 2)','3','Dr. Karim Hossain','Flexible'],
+      ['CSE-430','Cybersecurity','3','Ms. Ruma Begum','Mon/Wed 2PM'],
+      ['CSE-440','Big Data Analytics','3','Dr. Shah Alam','Tue/Thu 2PM'],
+      ['CSE-444','Mobile App Dev','3','Mr. Rasel Islam','Sun/Tue 11AM'],
+    ].map(([code,name,cr,teacher,time],i)=>`
+    <div class="course-card" id="cc${i}" onclick="toggleCourse(${i},${cr})">
+      <div class="cc-check" id="chk${i}"></div>
+      <div class="cc-info">
+        <h4>${name}</h4>
+        <p style="font-family:JetBrains Mono,monospace;color:var(--accent2);margin-bottom:4px">${code}</p>
+        <p>${teacher}</p>
+        <div class="cc-meta">
+          <span class="cc-tag">⏰ ${time}</span>
+          <span class="cc-tag">📖 ${cr} CR</span>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div style="margin-top:20px;display:flex;gap:12px">
+    <button class="pay-btn" onclick="showToast('✅ Courses registered successfully!')">Confirm Registration</button>
+    <button style="padding:12px 24px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--muted);cursor:pointer;font-family:Sora,sans-serif" onclick="selectedCourses.clear();document.querySelectorAll('.course-card').forEach(c=>c.classList.remove('selected'));document.querySelectorAll('[id^=chk]').forEach(c=>c.textContent='');updateCredits()">Clear All</button>
+  </div>
+</div>`,
+
+fees: ()=>`
+<div class="fee-summary">
+  <div class="fee-box"><div class="fb-label">Total Semester Fee</div><div class="fb-val" style="color:var(--text)">BDT 28,500</div></div>
+  <div class="fee-box"><div class="fb-label">Amount Paid</div><div class="fb-val paid">BDT 13,000</div></div>
+  <div class="fee-box"><div class="fb-label">Outstanding Due</div><div class="fb-val due">BDT 15,500</div></div>
+  <div class="fee-box"><div class="fb-label">Due Date</div><div class="fb-val" style="color:var(--gold);font-size:16px">March 15, 2026</div></div>
+</div>
+<div class="card" style="margin-bottom:20px">
+  <div class="section-title">💰 Fee Breakdown — Spring 2026</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Fee Type</th><th>Amount</th><th>Status</th><th>Paid On</th></tr></thead>
+    <tbody>
+      ${[['Tuition Fee (13 Credits)','BDT 19,500','P','Feb 1, 2026'],['Exam Fee','BDT 1,500','P','Feb 1, 2026'],['Lab Fee','BDT 1,500','P','Feb 1, 2026'],['Library Fee','BDT 500','F','—'],['Activity Fee','BDT 1,000','F','—'],['Development Fee','BDT 2,000','F','—'],['Transport Fee (optional)','BDT 3,000','F','—']].map(([t,a,s,d])=>`
+      <tr><td>${t}</td><td style="font-family:JetBrains Mono,monospace">${a}</td><td><span class="badge ${s==='P'?'P':'D'}">${s==='P'?'Paid':'Unpaid'}</span></td><td style="font-size:12px;color:var(--muted)">${d}</td></tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <div class="section-title">💳 Make Payment</div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Pay your outstanding fees securely via mobile banking or card.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px">
+    ${['bKash','Nagad','Rocket','DBBL Nexus','VISA/Mastercard'].map(m=>`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">${m}</div>`).join('')}
+  </div>
+  <button class="pay-btn" onclick="document.getElementById('payModal').classList.add('open')">Pay BDT 15,500 Now →</button>
+</div>`,
+
+// ======== TEACHER PANELS ========
+tdashboard: ()=>`
+<div class="stats-grid">
+  <div class="stat-card blue"><div class="sc-icon">👨‍🎓</div><div class="sc-val">187</div><div class="sc-label">Total Students</div><div class="sc-change">Across 4 courses</div></div>
+  <div class="stat-card gold"><div class="sc-icon">📚</div><div class="sc-val">4</div><div class="sc-label">Active Courses</div><div class="sc-change">12 credit hours</div></div>
+  <div class="stat-card green"><div class="sc-icon">📝</div><div class="sc-val">89%</div><div class="sc-label">Grade Submission</div><div class="sc-change up">↑ 11% remaining</div></div>
+  <div class="stat-card purple"><div class="sc-icon">📅</div><div class="sc-val">6</div><div class="sc-label">Classes This Week</div><div class="sc-change">Next: Today 9AM</div></div>
+</div>
+<div class="card">
+  <div class="section-title">📚 My Courses — Spring 2026</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Course</th><th>Title</th><th>Section</th><th>Students</th><th>Room</th><th>Schedule</th><th>Grades</th></tr></thead>
+    <tbody>
+      ${[['CSE-401','Artificial Intelligence','A','42','Rm 302','Mon/Wed 9AM','92%'],['CSE-401','Artificial Intelligence','B','45','Rm 303','Tue/Thu 9AM','88%'],['CSE-415','Compiler Design','A','51','Rm 201','Mon/Wed 11AM','45%'],['CSE-433','Eng. Mathematics IV','A','49','Rm 103','Tue/Thu 2PM','Not Started']].map(([c,t,s,st,r,sch,g])=>`
+      <tr>
+        <td style="font-family:JetBrains Mono,monospace;color:var(--accent2)">${c}</td>
+        <td style="font-weight:500">${t}</td>
+        <td style="text-align:center">${s}</td>
+        <td style="text-align:center">${st}</td>
+        <td>${r}</td>
+        <td style="font-size:12px;color:var(--muted)">${sch}</td>
+        <td><span class="badge ${g==='Not Started'?'D':parseFloat(g)>80?'A':'B'}">${g}</span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>`,
+
+tstudents: ()=>`
+<div class="card">
+  <div style="display:flex;gap:12px;margin-bottom:20px">
+    <input type="text" placeholder="🔍 Search student..." style="flex:1;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:Sora,sans-serif;outline:none">
+    <select style="padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--muted);font-family:Sora,sans-serif"><option>CSE-401 Sec A</option><option>CSE-401 Sec B</option><option>CSE-415</option></select>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>#</th><th>Student ID</th><th>Name</th><th>Attendance</th><th>Mid Score</th><th>Status</th></tr></thead>
+    <tbody>
+      ${[['19-41310-1','Arif Rahman','95%','26/30','✅'],['19-41312-3','Sadia Islam','78%','21/30','✅'],['19-41315-2','Rakibul Hasan','62%','18/30','⚠️'],['20-41201-1','Fatema Khanam','89%','25/30','✅'],['20-41205-3','Sabbir Ahmed','55%','14/30','🔴'],['20-41208-1','Nusrat Jahan','91%','28/30','✅'],['19-41320-2','Tanvir Khan','70%','19/30','✅']].map(([id,name,att,mid,st],i)=>`
+      <tr>
+        <td style="color:var(--muted)">${i+1}</td>
+        <td style="font-family:JetBrains Mono,monospace;color:var(--accent2)">${id}</td>
+        <td style="font-weight:500">${name}</td>
+        <td style="font-family:JetBrains Mono,monospace;color:${parseFloat(att)>=75?'var(--green)':'var(--red)'}">${att}</td>
+        <td style="font-family:JetBrains Mono,monospace">${mid}</td>
+        <td>${st}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>`,
+
+tgrades: ()=>`
+<div class="card">
+  <div class="section-title">📝 Grade Entry — CSE-401 Sec A</div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Enter final exam scores. Mid-term scores are pre-filled. Click Save when done.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Student</th><th>Mid (30)</th><th>Final (50)</th><th>Attend (20)</th><th>Total</th><th>Grade</th></tr></thead>
+    <tbody>
+      ${[['Arif Rahman','26','43','18'],['Sadia Islam','21','37','16'],['Rakibul Hasan','18','30','14'],['Fatema Khanam','25','44','17'],['Sabbir Ahmed','14','24','12']].map(([n,m,f,a])=>{
+        const t=parseInt(m)+parseInt(f)+parseInt(a);
+        const g=t>=85?'A+':t>=80?'A':t>=75?'B+':t>=70?'B':t>=65?'C+':t>=60?'C':'F';
+        return `<tr>
+          <td style="font-weight:500">${n}</td>
+          <td><input type="number" value="${m}" min="0" max="30" style="width:60px;padding:6px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);text-align:center;font-family:JetBrains Mono,monospace;outline:none"></td>
+          <td><input type="number" value="${f}" min="0" max="50" style="width:60px;padding:6px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);text-align:center;font-family:JetBrains Mono,monospace;outline:none"></td>
+          <td><input type="number" value="${a}" min="0" max="20" style="width:60px;padding:6px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;color:var(--text);text-align:center;font-family:JetBrains Mono,monospace;outline:none"></td>
+          <td style="font-family:JetBrains Mono,monospace;font-weight:700">${t}</td>
+          <td><span class="badge ${g.charAt(0)}">${g}</span></td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table></div>
+  <div style="margin-top:16px;display:flex;gap:10px">
+    <button class="pay-btn" onclick="showToast('✅ Grades saved successfully!')">💾 Save Grades</button>
+    <button class="pay-btn" style="background:var(--green)" onclick="showToast('📤 Grades submitted to registrar!')">📤 Submit to Registrar</button>
+  </div>
+</div>`,
+
+tattend: ()=>`
+<div class="card">
+  <div class="section-title">📊 Mark Attendance — CSE-401 Sec A</div>
+  <div style="display:flex;gap:12px;margin-bottom:20px;align-items:center">
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-family:JetBrains Mono,monospace;color:var(--accent2)">📅 March 02, 2026</div>
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:13px;color:var(--muted)">⏰ 9:00 AM</div>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>#</th><th>Student ID</th><th>Name</th><th>Status</th></tr></thead>
+    <tbody>
+      ${[['19-41310-1','Arif Rahman'],['19-41312-3','Sadia Islam'],['19-41315-2','Rakibul Hasan'],['20-41201-1','Fatema Khanam'],['20-41205-3','Sabbir Ahmed']].map(([id,n],i)=>`
+      <tr>
+        <td style="color:var(--muted)">${i+1}</td>
+        <td style="font-family:JetBrains Mono,monospace;color:var(--accent2)">${id}</td>
+        <td style="font-weight:500">${n}</td>
+        <td>
+          <div style="display:flex;gap:8px">
+            <button onclick="this.closest('td').querySelectorAll('button').forEach(b=>b.style.opacity='.4');this.style.opacity='1';this.style.background='var(--green)'" style="padding:5px 12px;border-radius:6px;border:none;background:var(--green);color:#fff;cursor:pointer;font-size:12px;font-family:Sora,sans-serif;transition:.2s">P</button>
+            <button onclick="this.closest('td').querySelectorAll('button').forEach(b=>b.style.opacity='.4');this.style.opacity='1';this.style.background='var(--red)'" style="padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:12px;font-family:Sora,sans-serif;opacity:.5;transition:.2s">A</button>
+            <button onclick="this.closest('td').querySelectorAll('button').forEach(b=>b.style.opacity='.4');this.style.opacity='1';this.style.background='var(--gold)'" style="padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:12px;font-family:Sora,sans-serif;opacity:.5;transition:.2s">M</button>
+          </div>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>
+  <button class="pay-btn" style="margin-top:16px" onclick="showToast('✅ Attendance saved for today!')">💾 Save Attendance</button>
+</div>`,
+
+// ======== ADMIN PANELS ========
+adashboard: ()=>`
+<div class="stats-grid">
+  <div class="stat-card blue"><div class="sc-icon">👨‍🎓</div><div class="sc-val">12,481</div><div class="sc-label">Total Students</div><div class="sc-change up">↑ 340 new this semester</div></div>
+  <div class="stat-card gold"><div class="sc-icon">👨‍🏫</div><div class="sc-val">487</div><div class="sc-label">Faculty Members</div><div class="sc-change up">↑ 12 new hires</div></div>
+  <div class="stat-card green"><div class="sc-icon">💰</div><div class="sc-val">78%</div><div class="sc-label">Fee Collection</div><div class="sc-change">BDT 4.2Cr collected</div></div>
+  <div class="stat-card purple"><div class="sc-icon">📚</div><div class="sc-val">186</div><div class="sc-label">Active Courses</div><div class="sc-change">12 departments</div></div>
+</div>
+<div class="admin-actions">
+  ${[['📢','Post Notice','Broadcast to students','anotice'],['👨‍🎓','Manage Students','Add/edit records','astudents'],['📅','Semester Settings','Dates & schedules','asemester'],['💳','Fee Management','Track payments','afees'],['📊','Generate Reports','Export analytics',''],['⚙️','System Settings','Configure portal','']].map(([ic,t,d,p])=>`
+  <div class="action-card" onclick="${p?`switchPanelByName('${p}')`:`showToast('🔧 Opening ${t}...')`}">
+    <div class="ac-icon">${ic}</div>
+    <h4>${t}</h4>
+    <p>${d}</p>
+  </div>`).join('')}
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="section-title">📊 Department Enrollment</div>
+    ${[['CSE','3,241','85%'],['EEE','2,810','74%'],['BBA','2,150','68%'],['Civil Eng.','1,480','60%'],['English','890','45%']].map(([d,n,p])=>`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <span style="font-size:12px;font-weight:600;width:80px">${d}</span>
+      <div style="flex:1;background:var(--bg2);border-radius:20px;height:6px"><div style="width:${p};background:var(--accent);height:100%;border-radius:20px"></div></div>
+      <span style="font-size:12px;font-family:JetBrains Mono,monospace;color:var(--muted);width:40px">${n}</span>
+    </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="section-title">📋 Recent Activity</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${[['👤','New student registered','Arif Rahman — CSE','2 min ago'],['💰','Fee payment received','BDT 28,500 — 19-41310','5 min ago'],['📝','Grade submitted','Dr. Nasrin — CSE-401 Sec A','12 min ago'],['📢','Notice posted','Final exam schedule','1 hr ago'],['✅','Registration approved','Summer 2026 — 143 students','2 hr ago']].map(([ic,t,d,ti])=>`
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <span style="font-size:18px;flex-shrink:0">${ic}</span>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">${t}</div><div style="font-size:11px;color:var(--muted)">${d}</div></div>
+        <span style="font-size:11px;color:var(--muted);white-space:nowrap">${ti}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>`,
+
+anotice: ()=>`
+<div class="grid-2">
+  <div class="card">
+    <div class="section-title">📢 Post New Notice</div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px">Notice Title</label>
+      <input type="text" placeholder="Enter notice title..." style="width:100%;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:Sora,sans-serif;outline:none">
+    </div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px">Category</label>
+      <select style="width:100%;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:Sora,sans-serif"><option>Academic</option><option>Event</option><option>Finance</option><option>Urgent</option></select>
+    </div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px">Target Audience</label>
+      <select style="width:100%;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:Sora,sans-serif"><option>All Students</option><option>CSE Department</option><option>EEE Department</option><option>Faculty Only</option></select>
+    </div>
+    <div class="form-group" style="margin-bottom:20px">
+      <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px">Message</label>
+      <textarea rows="5" placeholder="Enter notice content..." style="width:100%;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:Sora,sans-serif;resize:vertical;outline:none"></textarea>
+    </div>
+    <button class="pay-btn" onclick="showToast('📢 Notice published to 12,481 students!')">📤 Publish Notice</button>
+  </div>
+  <div class="card">
+    <div class="section-title">📋 Recent Notices</div>
+    <div class="notice-list">
+      ${[['urgent','Final Exam Schedule','Posted 2 hrs ago','12,481 recipients'],['info','Course Registration','Posted Feb 28','12,481 recipients'],['event','CSE Symposium','Posted Feb 25','3,241 recipients'],['info','Fee Payment Reminder','Posted Feb 22','8,120 recipients']].map(([t,title,time,r])=>`
+      <div class="notice-item">
+        <div class="notice-dot ${t}"></div>
+        <div class="notice-text"><h4>${title}</h4><p>${time} · ${r}</p></div>
+        <button onclick="showToast('🗑 Notice deleted')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:14px">🗑</button>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>`,
+
+astudents: ()=>`
+<div class="card">
+  <div style="display:flex;gap:12px;margin-bottom:20px">
+    <input type="text" placeholder="🔍 Search by name or ID..." style="flex:1;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:Sora,sans-serif;outline:none">
+    <select style="padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--muted);font-family:Sora,sans-serif"><option>All Departments</option><option>CSE</option><option>EEE</option><option>BBA</option></select>
+    <button class="pay-btn" style="padding:10px 16px" onclick="showToast('➕ Add student form opening...')">+ Add Student</button>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Student ID</th><th>Name</th><th>Department</th><th>Semester</th><th>CGPA</th><th>Fee Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      ${[['19-41310-1','Arif Rahman','CSE','8th','3.72','Partial'],['19-41312-3','Sadia Islam','CSE','8th','3.58','Paid'],['20-41201-1','Fatema Khanam','CSE','6th','3.81','Paid'],['20-41205-3','Sabbir Ahmed','EEE','6th','2.90','Unpaid'],['21-31101-2','Nusrat Jahan','BBA','4th','3.45','Paid'],['21-41301-1','Tanvir Khan','CSE','4th','3.62','Partial'],].map(([id,n,d,s,g,f])=>`
+      <tr>
+        <td style="font-family:JetBrains Mono,monospace;color:var(--accent2)">${id}</td>
+        <td style="font-weight:500">${n}</td>
+        <td>${d}</td>
+        <td>${s}</td>
+        <td style="font-family:JetBrains Mono,monospace">${g}</td>
+        <td><span class="badge ${f==='Paid'?'P':f==='Unpaid'?'F':'B'}" style="${f==='Partial'?'background:var(--gold)20;color:var(--gold)':''}">${f}</span></td>
+        <td style="display:flex;gap:6px">
+          <button onclick="showToast('✏️ Editing ${n}...')" style="padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer;font-size:12px">Edit</button>
+          <button onclick="showToast('👁 Viewing ${n}\\'s profile...')" style="padding:4px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer;font-size:12px">View</button>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>`,
+
+afaculty: ()=>`
+<div class="card">
+  <div style="display:flex;gap:12px;margin-bottom:20px">
+    <input type="text" placeholder="🔍 Search faculty..." style="flex:1;padding:10px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;color:var(--text);font-family:Sora,sans-serif;outline:none">
+    <button class="pay-btn" style="padding:10px 16px" onclick="showToast('➕ Add faculty form...')">+ Add Faculty</button>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Employee ID</th><th>Name</th><th>Designation</th><th>Department</th><th>Courses</th><th>Status</th></tr></thead>
+    <tbody>
+      ${[['TCH-001','Dr. Nasrin Akter','Associate Professor','CSE','3','Active'],['TCH-002','Mr. Tanvir Ahmed','Lecturer','CSE','4','Active'],['TCH-003','Dr. Karim Hossain','Professor','EEE','2','Active'],['TCH-004','Ms. Ruma Begum','Assistant Professor','CSE','3','On Leave'],['TCH-005','Dr. Shah Alam','Professor & HOD','CSE','1','Active']].map(([id,n,d,dep,c,s])=>`
+      <tr>
+        <td style="font-family:JetBrains Mono,monospace;color:var(--accent2)">${id}</td>
+        <td style="font-weight:600">${n}</td>
+        <td style="font-size:13px">${d}</td>
+        <td>${dep}</td>
+        <td style="text-align:center">${c}</td>
+        <td><span class="badge ${s==='Active'?'P':'C'}">${s}</span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>`,
+
+asemester: ()=>`
+<div class="grid-2">
+  <div class="card">
+    <div class="section-title">📅 Current Semester Settings</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      ${[['Semester Name','Spring 2026'],['Start Date','January 10, 2026'],['End Date','May 30, 2026'],['Mid-term','March 1–5, 2026'],['Final Exam','May 10–22, 2026'],['Result Publication','June 5, 2026']].map(([k,v])=>`
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+        <span style="color:var(--muted);font-size:13px">${k}</span>
+        <span style="font-weight:600;font-size:13px">${v}</span>
+      </div>`).join('')}
+    </div>
+    <button class="pay-btn" style="margin-top:20px" onclick="showToast('✅ Semester settings updated!')">Update Settings</button>
+  </div>
+  <div class="card">
+    <div class="section-title">🗓 Semester Timeline</div>
+    ${[['Spring 2026','Jan–May 2026','Active'],['Fall 2025','Aug–Dec 2025','Completed'],['Summer 2025','May–Jul 2025','Completed'],['Spring 2025','Jan–May 2025','Completed']].map(([n,d,s])=>`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px;background:var(--bg3);border-radius:10px;border:1px solid ${s==='Active'?'var(--accent)':'var(--border)'}">
+      <span style="font-size:20px">${s==='Active'?'🟢':'✅'}</span>
+      <div style="flex:1"><div style="font-weight:600;font-size:13px">${n}</div><div style="font-size:11px;color:var(--muted)">${d}</div></div>
+      <span class="badge ${s==='Active'?'P':'A'}">${s}</span>
+    </div>`).join('')}
+    <button class="pay-btn" style="margin-top:8px;background:var(--purple)" onclick="showToast('🆕 New semester created!')">+ Create New Semester</button>
+  </div>
+</div>`,
+
+afees: ()=>`
+<div class="stats-grid">
+  <div class="stat-card green"><div class="sc-icon">💰</div><div class="sc-val">4.2Cr</div><div class="sc-label">Total Collected</div><div class="sc-change up">↑ BDT from 9,724 students</div></div>
+  <div class="stat-card red" style="--red:#ef4444"><div class="sc-icon">⚠️</div><div class="sc-val">2,757</div><div class="sc-label">Pending Payments</div><div class="sc-change">BDT 1.8Cr outstanding</div></div>
+  <div class="stat-card blue"><div class="sc-icon">📊</div><div class="sc-val">78%</div><div class="sc-label">Collection Rate</div><div class="sc-change up">↑ 5% from last sem</div></div>
+  <div class="stat-card gold"><div class="sc-icon">📅</div><div class="sc-val">13d</div><div class="sc-label">Until Due Date</div><div class="sc-change">March 15, 2026</div></div>
+</div>
+<div class="card">
+  <div class="section-title">💳 Recent Transactions</div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Txn ID</th><th>Student</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+      ${[['TXN-8821','19-41312-3 Sadia Islam','BDT 28,500','bKash','Mar 2, 2026','P'],['TXN-8820','20-41201-1 Fatema Khanam','BDT 28,500','Nagad','Mar 1, 2026','P'],['TXN-8819','19-41310-1 Arif Rahman','BDT 13,000','DBBL Nexus','Feb 28, 2026','P'],['TXN-8815','21-31101-2 Nusrat Jahan','BDT 22,000','VISA','Feb 27, 2026','P'],['TXN-8810','20-41205-3 Sabbir Ahmed','—','—','Pending','F']].map(([t,s,a,m,d,st])=>`
+      <tr>
+        <td style="font-family:JetBrains Mono,monospace;color:var(--muted)">${t}</td>
+        <td style="font-size:13px">${s}</td>
+        <td style="font-family:JetBrains Mono,monospace;font-weight:600">${a}</td>
+        <td>${m}</td>
+        <td style="font-size:12px;color:var(--muted)">${d}</td>
+        <td><span class="badge ${st}">${st==='P'?'✓ Paid':'✗ Unpaid'}</span></td>
+      </tr>`).join('')}
+    </tbody>
+  </table></div>
+</div>`,
+
+};
+
+// Helpers
+function toggleCourse(i, cr) {
+  const card = document.getElementById('cc'+i);
+  const chk = document.getElementById('chk'+i);
+  if(selectedCourses.has(i)) {
+    selectedCourses.delete(i);
+    card.classList.remove('selected');
+    chk.textContent = '';
+  } else {
+    if(selectedCourses.size >= 5) { showToast('⚠ Maximum 5 courses allowed','#f59e0b'); return; }
+    selectedCourses.add(i);
+    card.classList.add('selected');
+    chk.textContent = '✓';
+  }
+  updateCredits();
+}
+
+function updateCredits() {
+  const total = selectedCourses.size * 3;
+  const el = document.getElementById('creditCount');
+  if(el) el.textContent = `${total} / 15`;
+}
+
+function animateAttBars() {
+  setTimeout(()=>{
+    document.querySelectorAll('.att-fill').forEach(el=>{
+      el.style.width = el.dataset.target + '%';
+    });
+  }, 100);
+}
+
+let toastTimer;
+function showToast(msg, color='#10b981') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function confirmPayment() {
+  document.getElementById('payModal').classList.remove('open');
+  showToast('✅ Payment of BDT 15,500 successful! Receipt sent to email.');
+}
+
+function switchPanelByName(panel) {
+  const cfg = roleConfig[currentRole];
+  for(const sec of cfg.nav) {
+    for(const item of sec.items) {
+      if(item.panel === panel) {
+        const btns = document.querySelectorAll('.nav-item');
+        btns.forEach(b=>{ if(b.textContent.includes(item.label)) { switchPanel(panel, item.label, b); } });
+        return;
+      }
+    }
+  }
+  renderPanel(panel);
+}
+</script>
+</body>
+</html>
