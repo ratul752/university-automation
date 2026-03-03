@@ -30,6 +30,9 @@ The system supports multiple user roles:
 Each role interacts with a dedicated dashboard interface.
 
 ---
+🔗 **Live Demo:**  
+https://69a70819b720f07d163f10e5--rad-llama-639f20.netlify.app/
+
 
 ## 🚀 Features
 
